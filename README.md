@@ -19,10 +19,9 @@
 
 1.  **Clone repository này về máy:**
     ```bash
-    git clone [https://github.com/your-username/n-queens-visualizer.git](https://github.com/your-username/n-queens-visualizer.git)
+    git clone https://github.com/thiennguyen2504/N-queens-problem.git
     ```
-    *(Nhớ thay `your-username/n-queens-visualizer` bằng thông tin của bạn)*
-
+    
 2.  **Di chuyển vào thư mục dự án:**
     ```bash
     cd n-queens-visualizer
