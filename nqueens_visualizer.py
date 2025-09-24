@@ -8,7 +8,7 @@ pygame.init()
 
 # Constants
 WINDOW_WIDTH = 1400
-WINDOW_HEIGHT = 900
+WINDOW_HEIGHT = 950
 BOARD_SIZE = 450
 BOARD_OFFSET_X = 50
 BOARD_OFFSET_Y = 100
@@ -202,7 +202,7 @@ class NQueensVisualizer:
                 if self.tried_positions[self.current_row][self.current_col]: conflicts.append("đã thử thất bại")
                 
                 self.current_action = "KIỂM TRA (XUNG ĐỘT)"
-                self.step_explanation = f"Kiểm tra ({self.current_row}, {self.current_col}):\n❌ KHÔNG AN TOÀN - Bị chặn bởi {', '.join(conflicts)}."
+                self.step_explanation = f"Kiểm tra ({self.current_row}, {self.current_col}):\n KHÔNG AN TOÀN - Bị chặn bởi {', '.join(conflicts)}."
                 self.current_col += 1
                 return True
 
@@ -258,13 +258,12 @@ class NQueensVisualizer:
     def draw_arrays_info(self):
         # ... (Hàm này không thay đổi)
         start_x, start_y = BOARD_OFFSET_X, ARRAY_DISPLAY_Y
-        next_y = self.draw_array_visualization(self.solution, "Solution (Hàng → Cột):", start_x, start_y)
+        next_y = self.draw_array_visualization(self.solution, "Solution:", start_x, start_y)
         next_y = self.draw_array_visualization(self.cols_used, "Cột đã dùng:", start_x, next_y + 5)
         next_y = self.draw_array_visualization(self.main_diag_used, f"Đường chéo chính (ID: r-c+{self.n-1}):", start_x, next_y + 5)
         self.draw_array_visualization(self.anti_diag_used, "Đường chéo phụ (ID: r+c):", start_x, next_y + 5)
 
     def draw_array_visualization(self, array, title, start_x, start_y):
-        # ... (Hàm này không thay đổi)
         cell_size = self.array_cell_size
         title_surface = self.font_medium.render(title, True, TEXT_COLOR)
         self.screen.blit(title_surface, (start_x, start_y))
@@ -274,13 +273,20 @@ class NQueensVisualizer:
             if isinstance(value, bool): color = ARRAY_TRUE_COLOR if value else ARRAY_FALSE_COLOR
             elif value == -1: color = ARRAY_FALSE_COLOR
             else: color = SOLUTION_COLOR
+            # ô mảng
             pygame.draw.rect(self.screen, color, (x, array_start_y, cell_size, cell_size))
             pygame.draw.rect(self.screen, BLACK, (x, array_start_y, cell_size, cell_size), 1)
             text_val = "T" if value is True else "F" if value is False else str(value) if value != -1 else ""
             if text_val:
                 text_surface = self.font_small.render(text_val, True, BLACK)
                 self.screen.blit(text_surface, text_surface.get_rect(center=(x + cell_size // 2, array_start_y + cell_size // 2)))
-        return array_start_y + cell_size + 15
+            # *** Thêm chỉ số ở dưới ô ***
+            index_surface = self.font_small.render(str(i), True, TEXT_COLOR)
+            index_rect = index_surface.get_rect(center=(x + cell_size // 2, array_start_y + cell_size + 10))
+            self.screen.blit(index_surface, index_rect)
+
+        return array_start_y + cell_size + 25  # tăng thêm khoảng cách cho index
+
 
     def draw_explanation_panel(self):
         # ... (Hàm này không thay đổi)
@@ -371,7 +377,7 @@ class NQueensVisualizer:
             self.draw_explanation_panel()
             self.draw_arrays_info()
             legend_y, x_offset = WINDOW_HEIGHT - 30, BOARD_OFFSET_X
-            legend_items = [("Thay đổi", ARRAY_CHANGED_COLOR), ("True/Đã dùng", ARRAY_TRUE_COLOR), ("False/Trống", ARRAY_FALSE_COLOR), ("Vị trí hậu", SOLUTION_COLOR)]
+            legend_items = [("Đang kiểm tra", ARRAY_CHANGED_COLOR), ("True/Đã dùng", ARRAY_TRUE_COLOR), ("False/Trống", ARRAY_FALSE_COLOR), ("Vị trí an toàn", SOLUTION_COLOR)]
             for text, color in legend_items:
                 pygame.draw.rect(self.screen, color, (x_offset + 800, legend_y, 15, 15))
                 text_surface = self.font_small.render(text, True, TEXT_COLOR)
@@ -391,7 +397,7 @@ def main():
             if not n_input: n = 8; break
             n = int(n_input)
             if 1 <= n <= 16:
-                if n > 12: print("⚠️ Giá trị lớn có thể chậm và khó quan sát!")
+                if n > 12: print(" Giá trị lớn có thể chậm và khó quan sát!")
                 break
             else: print("Vui lòng nhập số từ 1 đến 16.")
         except ValueError: print("Đầu vào không hợp lệ. Vui lòng nhập một số nguyên.")
